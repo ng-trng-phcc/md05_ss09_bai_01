@@ -103,7 +103,7 @@ All commands below ran on the physical workstation unless explicitly labeled oth
    /home/white_ember/.local/bin/glab ci lint .gitlab-ci.yml -R ng-trng-phcc/md05_ss09_bai_01
    Result: valid; `CI/CD YAML is valid!`.
 
-10. GitLab push / pipeline stages pending execution
+10. GitLab push / pipeline stages (workstation)
    git remote add gitlab git@gitlab.com:ng-trng-phcc/md05_ss09_bai_01.git
    git push -u gitlab main
    Result: SSH failed with Permission denied (publickey); remote was changed repository-locally to HTTPS and credential.helper to the official glab auth git-credential helper.
@@ -122,7 +122,28 @@ All commands below ran on the physical workstation unless explicitly labeled oth
    glab api projects/ng-trng-phcc%2Fmd05_ss09_bai_01/pipelines/3247236753
    glab api projects/ng-trng-phcc%2Fmd05_ss09_bai_01/pipelines/3247236753/jobs
    Result: failed, started_at null, no runner job, jobs=[]; no logs/artifacts exist to retrieve.
+   git push gitlab main
+   Result: final commit d760b0378e9ff49b2b0c2806dcdd2e80db0c9471 pushed; pipeline 3247293385 failed before runner/job for identity-verification gate; Jobs API returned [].
+   glab api projects/ng-trng-phcc%2Fmd05_ss09_bai_01/pipelines/3247293385
+   glab api projects/ng-trng-phcc%2Fmd05_ss09_bai_01/pipelines/3247293385/jobs
+   glab ci lint .gitlab-ci.yml -R ng-trng-phcc/md05_ss09_bai_01
+   glab ci lint .gitlab-ci.yml -R ng-trng-phcc/md05_ss09_bai_01 --dry-run --include-jobs
+   Result: static lint passed; dry-run says `Identity verification is required in order to run CI jobs`.
 
 11. GitHub submission / release not yet executed
    gh repo create ng-trng-phcc/md05_ss09_bai_01 --public --source /home/white_ember/DevOps-Lab/md05_ss09_bai_01 --remote origin --description 'Rikkei DevOps Module 05 Session 09 Exercise 01: GitLab CI troubleshooting for QuickBite user-service'
-   Result: public GitHub repository created after sensitive audit passed; subsequent final exact-message hand-in commit/push/release remain to record.
+   Result: public GitHub repository created after sensitive audit passed.
+   git push -u origin main
+   git push gitlab main
+   git rev-parse HEAD
+   git ls-remote origin refs/heads/main
+   git ls-remote gitlab refs/heads/main
+   Result: local, GitHub main and GitLab main all matched d760b0378e9ff49b2b0c2806dcdd2e80db0c9471.
+   git tag -a ss09-bai-01 -m 'Session 09 - Exercise 01 - GitLab CI Troubleshooting'
+   git push origin ss09-bai-01
+   git push gitlab ss09-bai-01
+   gh release create ss09-bai-01 ... --repo ng-trng-phcc/md05_ss09_bai_01 --title 'Session 09 - Exercise 01 - GitLab CI Troubleshooting' --notes '[release notes document source, fixes, local build, actual pipeline blocker, and no remote artifact]'
+   gh release view ss09-bai-01 --repo ng-trng-phcc/md05_ss09_bai_01 --json url,name,tagName,assets,body
+   gh release download ss09-bai-01 --repo ng-trng-phcc/md05_ss09_bai_01 --dir /tmp/opencode/session09/release-verify --clobber
+   sha256sum /tmp/opencode/session09/release-verify/*
+   Result: release published at https://github.com/ng-trng-phcc/md05_ss09_bai_01/releases/tag/ss09-bai-01; assets downloaded and verified. Local JAR checksum only; no GitLab JAR attached. No authentic screenshots were produced.
