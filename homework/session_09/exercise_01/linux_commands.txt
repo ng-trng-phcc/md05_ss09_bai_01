@@ -1,0 +1,115 @@
+Rikkei DevOps — Module 05 / Session 09 / Exercise 01
+Executed commands, chronological; credentials and token values intentionally omitted.
+All commands below ran on the physical workstation unless explicitly labeled otherwise.
+
+1. Preflight (workstation)
+   cat /etc/os-release
+   git --version
+   gh --version
+   gh auth status
+   gh api user --jq .login
+   java -version
+   free -h
+   df -h /home/white_ember
+   command -v glab
+   command -v docker
+   docker info --format '{{.ServerVersion}} {{.OSType}}/{{.Architecture}}'
+   hyprctl workspaces -j
+
+2. Source discovery and provenance (workstation; read-only against source)
+   git -C /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04/user-service rev-parse HEAD
+   git -C /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04/user-service status --short
+   git -C /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04/user-service ls-files --stage -- gradlew
+   ls -l /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04/user-service/gradlew
+   stat /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04/user-service/gradlew
+   sed -n '1,240p' /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04/user-service/build.gradle
+   cat /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04/user-service/gradle/wrapper/gradle-wrapper.properties
+   cat /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04/user-service/settings.gradle
+   git -C /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04 show -s --format='%H%n%s' 5734a76ee28cc9a4fd164294fc3ac2b0080b2b9a
+
+3. Destination and related-project checks (workstation)
+   gh repo view ng-trng-phcc/md05_ss09_bai_01 --json name,visibility,url,defaultBranchRef
+   gh repo view ng-trng-phcc/md05_ss05_bai_04 --json name,visibility,url
+   git -C /home/white_ember/DevOps-Lab/md05_ss07_bai_02 status --short
+   git -C /home/white_ember/DevOps-Lab/md05_ss07_bai_02 rev-parse HEAD
+   if [ -f "$HOME/.ssh/config" ]; then grep -nE '^Host |gitlab' "$HOME/.ssh/config"; fi
+   ssh -o BatchMode=yes -o ConnectTimeout=8 -T git@gitlab.com
+   curl -sS --max-time 15 https://gitlab.com/api/v4/user -o /tmp/opencode/gitlab-user-check.json -w 'GitLab user API HTTP %{http_code}\n'
+   gh api repos/ng-trng-phcc/md05_ss09_bai_01 -i
+   Result: destination does not exist (404). Sensitive audit also identified source defaults documented in troubleshooting-report.md; no public repository was created.
+
+4. Official documentation and image tag inspection (workstation; read-only)
+   [GitLab/Gradle official URLs listed in docs/research-notes.md were opened and reviewed]
+   curl -fsSL 'https://registry.hub.docker.com/v2/repositories/library/gradle/tags/9.9.4-jdk17'
+   curl -fsSL 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/gradle:pull'
+   curl -fsSL -H 'Authorization: Bearer [temporary registry token omitted]' -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' 'https://registry-1.docker.io/v2/library/gradle/manifests/9.9.4-jdk17'
+   curl -fsSI 'https://services.gradle.org/distributions/gradle-9.5.1-bin.zip'
+
+5. Copy approved source to isolated workspace (workstation)
+   mkdir -p /home/white_ember/DevOps-Lab/md05_ss09_bai_01
+   tar -C /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04/user-service --exclude='./.git' --exclude='./.github' --exclude='./.gitlab-ci.yml' --exclude='./.gradle' --exclude='./build' -cf - . | tar -C /home/white_ember/DevOps-Lab/md05_ss09_bai_01 -xf -
+   mkdir -p /home/white_ember/DevOps-Lab/md05_ss09_bai_01/docs/legacy /home/white_ember/DevOps-Lab/md05_ss09_bai_01/homework/session_09/exercise_01
+
+6. Install official glab binary locally (workstation; no global Git/GitHub auth changes)
+   curl -fsSL 'https://gitlab.com/gitlab-org/cli/-/releases/v1.141.0/downloads/glab_1.141.0_linux_amd64.tar.gz' -o /tmp/opencode/session09/glab.tar.gz
+   tar -xzf /tmp/opencode/session09/glab.tar.gz -C /tmp/opencode/session09
+   install -m 0755 /tmp/opencode/session09/bin/glab /home/white_ember/.local/bin/glab
+   /home/white_ember/.local/bin/glab --version
+   /home/white_ember/.local/bin/glab auth status
+   curl -sS --max-time 20 -X POST https://gitlab.com/api/v4/ci/lint -H 'Content-Type: application/json' --data-binary '[original or corrected YAML JSON body omitted]' -w '\nHTTP %{http_code}\n'
+   Result: glab unauthenticated (no token); REST user returned 401; anonymous global lint returned 404. No GitLab project creation, project lint, push, pipeline or logs were possible.
+
+7. YAML scalar/list check (workstation; local parser, not GitLab Lint)
+   python3 - <<'PY'
+   import yaml
+   print(type(yaml.safe_load('stages:\n  build_app\n')['stages']).__name__)
+   print(type(yaml.safe_load('stages:\n  - build_app\n')['stages']).__name__)
+   PY
+   Result: str then list; this establishes YAML shape only, not GitLab schema validity.
+
+8. Local Java 17 and Gradle build (workstation; temporary Temurin extracted under /tmp/opencode)
+   curl -fL --retry 2 'https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse?project=jdk' -o /tmp/opencode/session09/temurin-jdk17.tar.gz
+   tar -xzf /tmp/opencode/session09/temurin-jdk17.tar.gz -C /tmp/opencode/session09
+   cd /home/white_ember/DevOps-Lab/md05_ss09_bai_01
+   ls -l gradlew
+   stat gradlew
+   chmod +x ./gradlew
+   export JAVA_HOME=/tmp/opencode/session09/jdk-17.0.21.1+2
+   export PATH="$JAVA_HOME/bin:$PATH"
+   java -version
+   ./gradlew --version
+   ./gradlew clean build -x test
+   find build/libs -maxdepth 1 -type f -name '*.jar' -print -exec ls -lh {} \;
+   jar tf build/libs/user-service.jar | grep -m1 '^org/springframework/boot/loader/launch/JarLauncher.class$'
+   unzip -p build/libs/user-service.jar META-INF/MANIFEST.MF
+   Result: BUILD SUCCESSFUL; executable Boot JAR is build/libs/user-service.jar (64 MB). Tests excluded.
+
+9. GitLab stage not reached
+   (Initial pre-auth check only) no GitLab username/session was available, so this stage initially could not proceed.
+
+9a. GitLab authentication and project setup (workstation; official glab)
+   /home/white_ember/.local/bin/glab auth login --hostname gitlab.com --device --git-protocol ssh
+   /home/white_ember/.local/bin/glab auth status
+   /home/white_ember/.local/bin/glab api user --jq .username
+   Result: authenticated GitLab username ng-trng-phcc; secret remains in OS keyring and was not recorded here.
+   /home/white_ember/.local/bin/glab repo create md05_ss09_bai_01 --private --defaultBranch main --skipGitInit
+   /home/white_ember/.local/bin/glab api projects/ng-trng-phcc%2Fmd05_ss09_bai_01/runners
+   /home/white_ember/.local/bin/glab api projects/ng-trng-phcc%2Fmd05_ss09_bai_01
+   Result: project created private; shared hosted Linux runners enabled; online instance runner records observed.
+
+9b. Actual GitLab CI Lint (workstation; authenticated project context)
+   /home/white_ember/.local/bin/glab ci lint docs/legacy/gitlab-ci.yml -R ng-trng-phcc/md05_ss09_bai_01
+   Result: invalid; `1 stages config should be an array of strings or a nested array of strings up to 10 levels deep`.
+   /home/white_ember/.local/bin/glab ci lint .gitlab-ci.yml -R ng-trng-phcc/md05_ss09_bai_01
+   Result: valid; `CI/CD YAML is valid!`.
+
+10. GitLab push / pipeline stages pending execution
+   git remote add gitlab git@gitlab.com:ng-trng-phcc/md05_ss09_bai_01.git
+   git push -u gitlab main
+   glab ci list
+   glab ci view <pipeline-id>
+   glab ci trace <job-id>
+   glab ci artifact download <job-id>
+
+11. GitHub submission / release not yet executed
+   GitHub user authentication was confirmed as ng-trng-phcc. Repository does not currently exist. External create/push/release actions are deferred until the sensitive-information audit and GitLab authentication blocker are resolved.
