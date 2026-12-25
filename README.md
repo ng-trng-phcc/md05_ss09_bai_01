@@ -62,10 +62,10 @@ Lệnh bắt buộc được giữ nguyên: `./gradlew clean build -x test`. `cl
 - **Local workstation:** Eclipse Temurin `17.0.21.1+2`; Gradle Wrapper `9.5.1`; `./gradlew clean build -x test` hoàn tất `BUILD SUCCESSFUL`.
 - Executable Spring Boot JAR: `build/libs/user-service.jar`, 64 MB; manifest chỉ ra Spring Boot `4.1.0` và `com.quickbite.user_service.UserServiceApplication`. JAR plain thứ hai không phải executable Boot archive.
 - **GitLab CI Lint:** bản gốc bị từ chối với diagnostic `1 stages config should be an array of strings or a nested array of strings up to 10 levels deep`; cấu hình cuối static lint thành công. Dry-run bị chặn bởi thông báo thật `Identity verification is required in order to run CI jobs`.
-- **GitLab pipeline:** GitLab tạo pipeline thật cho commit gốc (ID `3247235383`) và stages-only (ID `3247236753`), đều failed trước khi job khởi chạy do tài khoản cần identity verification. Jobs API trả danh sách rỗng; chưa có remote build log/artifact. Không khẳng định GitLab build thành công.
+- **GitLab pipeline:** GitLab tạo pipeline thật cho commit gốc (ID `3247235383`), stages-only (ID `3247236753`) và final config (ID `3247242823`), đều failed trước khi job khởi chạy do tài khoản cần identity verification. Jobs API trả danh sách rỗng; chưa có remote build log/artifact. Không khẳng định GitLab build thành công.
 - GitLab execution và GitHub submission là hai nền tảng khác nhau: GitLab kiểm tra/thực thi `.gitlab-ci.yml`; GitHub chỉ host source cuối. Chỉ push file lên GitHub không tự làm GitLab chạy CI. Không dùng GitHub Actions thay thế.
 - **Hardening đã được phê duyệt trong bản sao:** database username/password và JWT key nay bắt buộc từ environment; mật khẩu bootstrap seed lấy từ `QUICKBITE_BOOTSTRAP_PASSWORD`. File nguồn upstream và repository gốc không bị sửa. Không đưa secret thật vào CI này vì build/package không khởi chạy ứng dụng hay database.
-- **Public audit:** đã chạy secret scan sau hardening, không tìm thấy token, private key hay các giá trị hard-coded đã loại bỏ. GitHub repository public có thể được tạo sau khi tài liệu/evidence cuối hoàn tất.
+- **Public audit:** đã chạy secret scan sau hardening, không tìm thấy token, private key hay các giá trị hard-coded đã loại bỏ. GitHub repository này đã được tạo public sau audit.
 
 ## Tái hiện local
 
@@ -88,9 +88,10 @@ Khi chạy ứng dụng (không cần cho bước build/package này), cần c�
 - [Báo cáo troubleshooting](docs/troubleshooting-report.md)
 - [Nghiên cứu tài liệu chính thức](docs/research-notes.md)
 - [Lệnh đã thực thi](homework/session_09/exercise_01/linux_commands.txt)
-- Bằng chứng hiện có: cấu hình ban đầu, cấu hình cuối và build local ở `homework/session_09/exercise_01/`.
-- Ảnh GitLab lint/pipeline/job/artifact không có vì chưa xác thực GitLab; không đính kèm ảnh giả.
+- GitLab project: [ng-trng-phcc/md05_ss09_bai_01](https://gitlab.com/ng-trng-phcc/md05_ss09_bai_01).
+- Final pipeline (failed before any job because identity verification is required): [3247242823](https://gitlab.com/ng-trng-phcc/md05_ss09_bai_01/-/pipelines/3247242823). Original schema failure pipeline: [3247235383](https://gitlab.com/ng-trng-phcc/md05_ss09_bai_01/-/pipelines/3247235383).
+- Ảnh desktop không được đưa vào vì dedicated workspace capture bị lẫn nội dung ngoài assignment; không có screenshot nào được tuyên bố là bằng chứng. Actual Lint results/pipeline URLs, lệnh và log build local được tài liệu hóa bằng văn bản.
 
 ## GitLab
 
-GitLab username, project URL và pipeline URL sẽ được ghi khi tài khoản được xác thực và project/pipeline tồn tại. Hiện các giá trị này chưa thể xác minh.
+GitLab username: `ng-trng-phcc`. GitLab project URL: https://gitlab.com/ng-trng-phcc/md05_ss09_bai_01. Final pipeline URL: https://gitlab.com/ng-trng-phcc/md05_ss09_bai_01/-/pipelines/3247242823. GitLab static CI Lint hợp lệ; hosted execution đang bị GitLab chặn bởi identity verification. GitHub repository public không tự chạy `.gitlab-ci.yml`.

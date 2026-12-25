@@ -124,4 +124,5 @@ All commands below ran on the physical workstation unless explicitly labeled oth
    Result: failed, started_at null, no runner job, jobs=[]; no logs/artifacts exist to retrieve.
 
 11. GitHub submission / release not yet executed
-   GitHub user authentication was confirmed as ng-trng-phcc. Repository does not currently exist. External create/push/release actions are deferred until the sensitive-information audit and GitLab authentication blocker are resolved.
+   gh repo create ng-trng-phcc/md05_ss09_bai_01 --public --source /home/white_ember/DevOps-Lab/md05_ss09_bai_01 --remote origin --description 'Rikkei DevOps Module 05 Session 09 Exercise 01: GitLab CI troubleshooting for QuickBite user-service'
+   Result: public GitHub repository created after sensitive audit passed; subsequent final exact-message hand-in commit/push/release remain to record.
