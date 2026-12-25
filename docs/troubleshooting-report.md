@@ -81,9 +81,13 @@ Gradle 9.5.1 hỗ trợ chạy trên Java 17; source dùng Java toolchain 17. L�
 `glab` 1.141.0 đã cài và sau local device login đã xác thực thành user `ng-trng-phcc`. Project private `https://gitlab.com/ng-trng-phcc/md05_ss09_bai_01` tồn tại, có hosted Linux shared runners online và `shared_runners_enabled=true`. Actual CI Lint results:
 
 - Bản lỗi: invalid, diagnostic chính xác `1 stages config should be an array of strings or a nested array of strings up to 10 levels deep`.
-- Bản cuối: `CI/CD YAML is valid!`.
-- Pipeline/job/artifact remote: chưa chạy tại lúc ghi phần này; bước push/execution tiếp theo cần thực hiện.
-- Không quan sát intermediate runtime error nào; không tạo lỗi giả.
+- Bản stages-only (commit `851f40e`): cấu hình YAML lint tĩnh hợp lệ; pipeline `3247236753` failed tại thời điểm tạo, `started_at=null`, `duration=null`, Jobs API `[]`. Dry-run Lint cho pipeline simulation trả: `Identity verification is required in order to run CI jobs`.
+- Bản invalid có pipeline thật `3247235383` với cùng dấu hiệu (failed ngay, chưa start, không job); nguyên nhân schema đã được CI Lint trả rõ ở trên.
+- Không có runner identity/executor, image runtime, Java/Gradle remote log, build artifact hay artifact download vì không runner job nào được tạo. Không quan sát intermediate runtime error nào; không tạo lỗi giả.
+
+## Trạng thái cập nhật sau khi hoàn tất final push
+
+Final environment config được xác thực static Lint thành công. Pipeline cho final commit và pipeline URL được ghi sau khi push. GitLab account yêu cầu identity verification trước hosted CI job; đây là blocker của compute, không phải lỗi `.gitlab-ci.yml`. Các bước local build đã pass, nhưng remote CI không thể được báo PASS.
 
 Đây là giới hạn truy cập thực tế, không phải kết quả pipeline. Không dùng local build để tuyên bố GitLab PASS, không dùng GitHub Actions thay thế, không mua compute hoặc cài runner riêng.
 

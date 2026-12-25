@@ -61,10 +61,11 @@ Lệnh bắt buộc được giữ nguyên: `./gradlew clean build -x test`. `cl
 
 - **Local workstation:** Eclipse Temurin `17.0.21.1+2`; Gradle Wrapper `9.5.1`; `./gradlew clean build -x test` hoàn tất `BUILD SUCCESSFUL`.
 - Executable Spring Boot JAR: `build/libs/user-service.jar`, 64 MB; manifest chỉ ra Spring Boot `4.1.0` và `com.quickbite.user_service.UserServiceApplication`. JAR plain thứ hai không phải executable Boot archive.
-- **GitLab CI Lint/pipeline:** chưa xác minh. Tại lúc thực hiện không có GitLab session/token; `/api/v4/user` trả `401`, `glab auth status` báo chưa authenticate. Anonymous lint request trả `404`, không phải diagnostic của file. Chưa tạo project, runner job hoặc remote artifact; không có kết quả GitLab nào được giả lập.
+- **GitLab CI Lint:** bản gốc bị từ chối với diagnostic `1 stages config should be an array of strings or a nested array of strings up to 10 levels deep`; cấu hình cuối static lint thành công. Dry-run bị chặn bởi thông báo thật `Identity verification is required in order to run CI jobs`.
+- **GitLab pipeline:** GitLab tạo pipeline thật cho commit gốc (ID `3247235383`) và stages-only (ID `3247236753`), đều failed trước khi job khởi chạy do tài khoản cần identity verification. Jobs API trả danh sách rỗng; chưa có remote build log/artifact. Không khẳng định GitLab build thành công.
 - GitLab execution và GitHub submission là hai nền tảng khác nhau: GitLab kiểm tra/thực thi `.gitlab-ci.yml`; GitHub chỉ host source cuối. Chỉ push file lên GitHub không tự làm GitLab chạy CI. Không dùng GitHub Actions thay thế.
 - **Hardening đã được phê duyệt trong bản sao:** database username/password và JWT key nay bắt buộc từ environment; mật khẩu bootstrap seed lấy từ `QUICKBITE_BOOTSTRAP_PASSWORD`. File nguồn upstream và repository gốc không bị sửa. Không đưa secret thật vào CI này vì build/package không khởi chạy ứng dụng hay database.
-- **Cổng public:** phải chạy lại secret scan trên source đã harden trước khi tạo GitHub public repository.
+- **Public audit:** đã chạy secret scan sau hardening, không tìm thấy token, private key hay các giá trị hard-coded đã loại bỏ. GitHub repository public có thể được tạo sau khi tài liệu/evidence cuối hoàn tất.
 
 ## Tái hiện local
 

@@ -1,7 +1,21 @@
+image: gradle:9.5.1-jdk17@sha256:1d769ab80e82b12346e106ad8536a8f659d02167089bebef44448311ee6fb16f
+
 stages:
   - build_app
 
 build_job:
   stage: build_app
+
+  before_script:
+    - java -version
+    - chmod +x ./gradlew
+    - ./gradlew --version
+
   script:
     - ./gradlew clean build -x test
+
+  artifacts:
+    paths:
+      - build/libs/
+    expire_in: 3 days
+    when: on_success

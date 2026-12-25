@@ -106,10 +106,22 @@ All commands below ran on the physical workstation unless explicitly labeled oth
 10. GitLab push / pipeline stages pending execution
    git remote add gitlab git@gitlab.com:ng-trng-phcc/md05_ss09_bai_01.git
    git push -u gitlab main
-   glab ci list
-   glab ci view <pipeline-id>
-   glab ci trace <job-id>
-   glab ci artifact download <job-id>
+   Result: SSH failed with Permission denied (publickey); remote was changed repository-locally to HTTPS and credential.helper to the official glab auth git-credential helper.
+   git remote set-url gitlab https://gitlab.com/ng-trng-phcc/md05_ss09_bai_01.git
+   git config --local credential.helper '!/home/white_ember/.local/bin/glab auth git-credential'
+   git config --local credential.useHttpPath true
+   git push -u gitlab main
+   Result: push succeeded; pipeline 3247235383 for invalid commit failed before job, Jobs API empty.
+   git push gitlab main
+   Result: stages-only commit push succeeded; pipeline 3247236753 failed before job, Jobs API empty; dry-run reason was identity verification requirement.
+   glab ci lint .gitlab-ci.yml -R ng-trng-phcc/md05_ss09_bai_01
+   Result: static Lint passed for final environment config.
+   glab ci lint .gitlab-ci.yml -R ng-trng-phcc/md05_ss09_bai_01 --dry-run --include-jobs
+   Result: pipeline simulation blocked with `Identity verification is required in order to run CI jobs`.
+   glab ci list -R ng-trng-phcc/md05_ss09_bai_01 --per-page 10
+   glab api projects/ng-trng-phcc%2Fmd05_ss09_bai_01/pipelines/3247236753
+   glab api projects/ng-trng-phcc%2Fmd05_ss09_bai_01/pipelines/3247236753/jobs
+   Result: failed, started_at null, no runner job, jobs=[]; no logs/artifacts exist to retrieve.
 
 11. GitHub submission / release not yet executed
    GitHub user authentication was confirmed as ng-trng-phcc. Repository does not currently exist. External create/push/release actions are deferred until the sensitive-information audit and GitLab authentication blocker are resolved.
